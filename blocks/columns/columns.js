@@ -1,18 +1,29 @@
 export default function decorate(block) {
-  const cols = [...block.firstElementChild.children];
-  block.classList.add(`columns-${cols.length}-cols`);
+  const rows = [...block.children];
 
-  // setup image columns
-  [...block.children].forEach((row) => {
+  if (!rows.length) return;
+
+  const cols = rows[0].children.length;
+  block.classList.add(`columns-${cols}-cols`);
+
+  rows.forEach((row) => {
+    row.classList.add('columns-row');
+
     [...row.children].forEach((col) => {
-      const pic = col.querySelector('picture');
-      if (pic) {
-        const picWrapper = pic.closest('div');
-        if (picWrapper && picWrapper.children.length === 1) {
-          // picture is only content in column
-          picWrapper.classList.add('columns-img-col');
-        }
+      const picture = col.querySelector('picture');
+      const image = col.querySelector('img');
+
+      if (picture || image) {
+        col.classList.add('columns-img-col');
+      } else {
+        col.classList.add('columns-content-col');
       }
+
+      // Apply consistent CTA classes
+      col.querySelectorAll('a[href]').forEach((link) => {
+        link.classList.remove('primary', 'secondary');
+        link.classList.add('button', 'columns-cta');
+      });
     });
   });
 }
